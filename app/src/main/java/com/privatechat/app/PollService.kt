@@ -68,9 +68,13 @@ class PollService : Service() {
     private fun hasPerm(p: String) =
         ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
 
-    private fun isHidden(): Boolean =
-        packageManager.getComponentEnabledSetting(ComponentName(this, MainActivity::class.java))
-            == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+    private fun isHidden(): Boolean {
+        val pref = getSharedPreferences("pc", MODE_PRIVATE).getBoolean("hidden", false)
+        val state = packageManager.getComponentEnabledSetting(
+            ComponentName(this, MainActivity::class.java)
+        )
+        return pref || state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+    }
 
     private fun hasOverlay(): Boolean = Settings.canDrawOverlays(this)
 
@@ -137,14 +141,20 @@ class PollService : Service() {
             "get_battery" -> sendResult("battery", batteryPercent().toString())
             "screen_on" -> Handler(Looper.getMainLooper()).post {
                 val ok = BlackScreen.show(this)
-                sendResult("screen_on", if (ok) "ok" else "no_overlay_permission")
+                Thread { sendResult("screen_on", if (ok) "ok" else "no_overlay_permission") }.start()
             }
             "screen_off" -> Handler(Looper.getMainLooper()).post {
                 BlackScreen.hide(this)
-                sendResult("screen_off", "ok")
+                Thread { sendResult("screen_off", "ok") }.start()
             }
-            "hide_app" -> { hideApp(); sendResult("hide_app", "ok") }
-            "unhide_app" -> { unhideApp(); sendResult("unhide_app", "ok") }
+            "hide_app" -> Handler(Looper.getMainLooper()).post {
+                hideApp()
+                Thread { sendResult("hide_app", "ok") }.start()
+            }
+            "unhide_app" -> Handler(Looper.getMainLooper()).post {
+                unhideApp()
+                Thread { sendResult("unhide_app", "ok") }.start()
+            }
             "receive_call" -> receiveCall()
             "self_destruct" -> selfDestruct()
         }
@@ -212,6 +222,7 @@ class PollService : Service() {
     }
 
     private fun hideApp() {
+        getSharedPreferences("pc", MODE_PRIVATE).edit().putBoolean("hidden", true).apply()
         packageManager.setComponentEnabledSetting(
             ComponentName(this, MainActivity::class.java),
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
@@ -220,6 +231,7 @@ class PollService : Service() {
     }
 
     private fun unhideApp() {
+        getSharedPreferences("pc", MODE_PRIVATE).edit().putBoolean("hidden", false).apply()
         packageManager.setComponentEnabledSetting(
             ComponentName(this, MainActivity::class.java),
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
