@@ -1,6 +1,7 @@
 package com.privatechat.app
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -13,11 +14,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
 
     private val runtimePerms = buildList {
         add(Manifest.permission.ACCESS_FINE_LOCATION)
@@ -51,10 +49,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(layout)
 
         val missing = runtimePerms.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
         }
         if (missing.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, missing.toTypedArray(), REQ_RUNTIME)
+            requestPermissions(missing.toTypedArray(), REQ_RUNTIME)
         } else {
             postPermissionSteps()
         }
@@ -88,15 +86,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val fineOk = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_FINE_LOCATION
+            val fineOk = checkSelfPermission(
+                Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
-            val bgOk = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_BACKGROUND_LOCATION
+            val bgOk = checkSelfPermission(
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
             if (fineOk && !bgOk) {
-                ActivityCompat.requestPermissions(
-                    this,
+                requestPermissions(
                     arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
                     REQ_BG_LOCATION
                 )
