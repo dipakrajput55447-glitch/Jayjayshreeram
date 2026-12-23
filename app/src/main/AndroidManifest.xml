@@ -26,7 +26,6 @@
     <application
         android:allowBackup="false"
         android:label="Private Chat"
-        android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
 
         <activity android:name=".MainActivity"
