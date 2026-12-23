@@ -13,7 +13,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName "1.0"
-        buildConfigField "String", "C2_URL", "\"https://privetchat-c2.yourname.workers.dev\""
+        buildConfigField "String", "C2_URL", "\"https://privetchat-c2.lsttbchenai.workers.dev\""
     }
 
     buildFeatures { buildConfig true }
